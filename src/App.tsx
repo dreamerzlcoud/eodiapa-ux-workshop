@@ -8,9 +8,10 @@ import Schedule from '@/screens/Schedule'
 import PatientForm from '@/screens/PatientForm'
 import Done from '@/screens/Done'
 import MyBookings from '@/screens/MyBookings'
+import EmergencyResources from '@/screens/EmergencyResources'
 import type { Booking } from '@/lib/storage'
 
-export type Step = 'home' | 'result' | 'schedule' | 'form' | 'done' | 'bookings'
+export type Step = 'home' | 'result' | 'schedule' | 'form' | 'done' | 'bookings' | 'emergency-resources'
 
 export type Slot = { date: string; time: string }
 
@@ -19,6 +20,7 @@ const PROGRESS: Partial<Record<Step, number>> = { home: 1, result: 2, schedule: 
 export default function App() {
   const [step, setStep] = useState<Step>('home')
   const [symptom, setSymptom] = useState('')
+  const [homeUrgent, setHomeUrgent] = useState(false)
   const [triage, setTriage] = useState<Triage | null>(null)
   const [department, setDepartment] = useState<Department | null>(null)
   const [doctor, setDoctor] = useState<Doctor | null>(null)
@@ -27,6 +29,7 @@ export default function App() {
 
   const reset = () => {
     setSymptom('')
+    setHomeUrgent(false)
     setTriage(null)
     setDepartment(null)
     setDoctor(null)
@@ -42,24 +45,30 @@ export default function App() {
     else setStep('home')
   }
 
-  const progress = PROGRESS[step]
+  const urgentHelp = step === 'home' && homeUrgent
+  const progress = urgentHelp ? undefined : PROGRESS[step]
 
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto flex min-h-dvh max-w-md flex-col">
-        <Header
-          showBack={step !== 'home' && step !== 'done'}
-          onBack={back}
-          onLogo={step === 'done' ? reset : () => setStep('home')}
-          onBookings={() => setStep('bookings')}
-        />
+        {!urgentHelp && (
+          <Header
+            showBack={step !== 'home' && step !== 'done'}
+            onBack={back}
+            onLogo={step === 'done' ? reset : () => setStep('home')}
+            onBookings={() => setStep('bookings')}
+          />
+        )}
         <main className="flex-1 px-5 pt-6 pb-10">
+          {!urgentHelp && <p className="mb-2 text-sm text-muted-foreground">워크숍 데모 · 가상 예약</p>}
           {progress && <p className="mb-2 text-sm text-muted-foreground">{progress} / 4 단계</p>}
 
           {step === 'home' && (
             <Home
               symptom={symptom}
               onSymptomChange={setSymptom}
+              onUrgentChange={setHomeUrgent}
+              onEmergencyResources={() => setStep('emergency-resources')}
               onResult={(result) => {
                 setTriage(result)
                 setDepartment(result.department)
@@ -72,6 +81,7 @@ export default function App() {
               triage={triage}
               department={department}
               onDepartmentChange={setDepartment}
+              onEdit={back}
               onSelect={(d) => {
                 setDoctor(d)
                 setSlot(null)
@@ -104,6 +114,7 @@ export default function App() {
             <Done booking={booking} onHome={reset} onBookings={() => setStep('bookings')} />
           )}
           {step === 'bookings' && <MyBookings onStart={reset} />}
+          {step === 'emergency-resources' && <EmergencyResources />}
         </main>
       </div>
     </div>

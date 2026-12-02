@@ -44,7 +44,7 @@ export default function PatientForm({ doctor, slot, symptom, onDone }: Props) {
     if (!birth) next.birth = '생년월일을 골라주세요.'
     else if (birth > today) next.birth = '생년월일은 오늘보다 앞선 날짜여야 해요.'
     if (!/^01\d-\d{3,4}-\d{4}$/.test(phone)) next.phone = '휴대폰 번호 11자리를 적어주세요. 예: 010-1234-5678'
-    if (!agree) next.agree = '예약하려면 동의가 필요해요.'
+    if (!agree) next.agree = '가상 예약을 저장하려면 동의가 필요해요.'
     setErrors(next)
 
     const first = Object.keys(next)[0]
@@ -88,7 +88,7 @@ export default function PatientForm({ doctor, slot, symptom, onDone }: Props) {
             증상 메모 <span className="text-sm font-normal text-muted-foreground">(선택)</span>
           </Label>
           <p id="memo-hint" className="text-sm text-muted-foreground">
-            의료진이 진료 전에 미리 읽어요. 고치고 싶으면 여기서 고쳐도 돼요.
+            이 브라우저의 가상 예약에 함께 저장돼요. 여기에서 수정할 수 있어요.
           </p>
           <Textarea
             id="memo"
@@ -192,7 +192,7 @@ export default function PatientForm({ doctor, slot, symptom, onDone }: Props) {
         </fieldset>
 
         <div className="flex flex-col gap-2">
-          <div className="flex items-start gap-3">
+          <Label htmlFor="agree" className="flex min-h-11 cursor-pointer items-center gap-3 text-base leading-snug">
             <input
               id="agree"
               type="checkbox"
@@ -200,17 +200,11 @@ export default function PatientForm({ doctor, slot, symptom, onDone }: Props) {
               onChange={(e) => setAgree(e.target.checked)}
               aria-invalid={!!errors.agree}
               aria-describedby={errors.agree ? 'agree-hint agree-error' : 'agree-hint'}
-              className="mt-0.5 size-6 shrink-0 accent-primary"
+              className="size-6 shrink-0 accent-primary"
             />
-            <div>
-              <Label htmlFor="agree" className="text-base leading-snug">
-                건강 정보 수집과 이용에 동의해요
-              </Label>
-              <p id="agree-hint" className="mt-1 text-sm text-muted-foreground">
-                적어주신 증상과 메모는 이번 진료 예약과 진료 준비에만 써요.
-              </p>
-            </div>
-          </div>
+            가상 예약 정보를 이 브라우저에 저장하는 데 동의해요
+          </Label>
+          <p id="agree-hint" className="pl-9 text-sm text-muted-foreground">가상 환자 정보로 체험해 주세요.</p>
           {errors.agree && (
             <p id="agree-error" className="text-sm font-medium text-destructive">
               {errors.agree}

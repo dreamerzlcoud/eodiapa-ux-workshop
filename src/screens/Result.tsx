@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ChevronRight } from 'lucide-react'
 import type { Triage } from '@/ai/assistant'
 import { DEPARTMENTS, DOCTORS, type Department, type Doctor } from '@/data/hospital'
@@ -11,31 +11,38 @@ type Props = {
   department: Department | null
   onDepartmentChange: (department: Department) => void
   onSelect: (doctor: Doctor) => void
+  onEdit: () => void
 }
 
-export default function Result({ triage, department, onDepartmentChange, onSelect }: Props) {
+export default function Result({ triage, department, onDepartmentChange, onSelect, onEdit }: Props) {
   const [picking, setPicking] = useState(department === null)
+  const pickerTitle = useRef<HTMLHeadingElement>(null)
+  const changeButton = useRef<HTMLButtonElement>(null)
+  const movedFocus = useRef(false)
   const doctors = DOCTORS.filter((d) => d.department === department)
   const byAI = department !== null && department === triage.department
 
+  useEffect(() => {
+    if (!movedFocus.current) return
+    const target = picking ? pickerTitle.current : changeButton.current
+    target?.focus()
+  }, [picking])
+
   return (
     <div>
-      {byAI && <Badge variant="secondary">AI 추천</Badge>}
       <div className={byAI ? 'mt-2' : ''}>
         <ScreenTitle>{department ?? '진료과를 골라주세요'}</ScreenTitle>
       </div>
-      {byAI && triage.message && (
-        <p className="mt-3 rounded-lg bg-secondary p-4 text-base text-secondary-foreground">{triage.message}</p>
-      )}
-      {triage.department === null && department === null && (
-        <p className="mt-2 text-base text-muted-foreground">
-          적어주신 내용으로는 진료과를 추천하지 못했어요. 아래에서 직접 골라주세요.
-        </p>
+      {byAI && (
+        <div className="mt-3 rounded-lg bg-secondary p-4 text-secondary-foreground">
+          <Badge variant="outline" className="border-primary text-secondary-foreground">AI 진료과 추천</Badge>
+          <p className="mt-2 text-base">적어주신 내용을 바탕으로 AI가 제안했어요.</p>
+        </div>
       )}
 
       {picking ? (
         <section aria-labelledby="pick-title" className="mt-6">
-          <h2 id="pick-title" className="text-lg font-semibold">
+          <h2 id="pick-title" ref={pickerTitle} tabIndex={-1} className="text-lg font-semibold">
             진료과 선택
           </h2>
           <div className="mt-3 grid grid-cols-2 gap-2">
@@ -56,9 +63,22 @@ export default function Result({ triage, department, onDepartmentChange, onSelec
           </div>
         </section>
       ) : (
-        <Button variant="link" onClick={() => setPicking(true)} className="mt-1 h-11 px-0 text-sm">
-          다른 진료과 고르기
-        </Button>
+        <div className="mt-1 flex flex-wrap gap-x-2">
+          <Button
+            ref={changeButton}
+            variant="link"
+            onClick={() => {
+              movedFocus.current = true
+              setPicking(true)
+            }}
+            className="h-11 px-2 text-sm"
+          >
+            다른 진료과 고르기
+          </Button>
+          <Button variant="link" onClick={onEdit} className="h-11 px-2 text-sm">
+            입력 수정
+          </Button>
+        </div>
       )}
 
       {department && !picking && (
