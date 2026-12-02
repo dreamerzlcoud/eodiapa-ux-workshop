@@ -5,6 +5,7 @@ import { DEPARTMENTS, DOCTORS, type Department, type Doctor } from '@/data/hospi
 import ScreenTitle from '@/components/ScreenTitle'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import DepartmentFacilities from '@/screens/DepartmentFacilities'
 
 type Props = {
   triage: Triage
@@ -12,9 +13,10 @@ type Props = {
   onDepartmentChange: (department: Department) => void
   onSelect: (doctor: Doctor) => void
   onEdit: () => void
+  resumeDemo: boolean
 }
 
-export default function Result({ triage, department, onDepartmentChange, onSelect, onEdit }: Props) {
+export default function Result({ triage, department, onDepartmentChange, onSelect, onEdit, resumeDemo }: Props) {
   const [picking, setPicking] = useState(department === null)
   const pickerTitle = useRef<HTMLHeadingElement>(null)
   const changeButton = useRef<HTMLButtonElement>(null)
@@ -82,35 +84,44 @@ export default function Result({ triage, department, onDepartmentChange, onSelec
       )}
 
       {department && !picking && (
-        <section aria-labelledby="doctors-title" className="mt-4">
-          <h2 id="doctors-title" className="text-lg font-semibold">
-            의료진 선택
-          </h2>
-          <ul className="mt-3 flex flex-col gap-3">
-            {doctors.map((d) => (
-              <li key={d.id}>
-                <button
-                  type="button"
-                  disabled={!d.available}
-                  onClick={() => onSelect(d)}
-                  className="flex min-h-20 w-full items-center gap-4 rounded-lg border bg-card p-4 text-left transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:hover:bg-muted"
-                >
-                  <img src={d.photo} alt="" className="size-12 shrink-0 rounded-full" />
-                  <span className="flex-1">
-                    <span className="flex items-center gap-2">
-                      <span className="text-base font-semibold">{d.name} 교수</span>
-                      <Badge variant={d.available ? 'secondary' : 'outline'}>
-                        {d.available ? '예약 가능' : '휴진'}
-                      </Badge>
-                    </span>
-                    <span className="mt-1 block text-sm text-muted-foreground">{d.specialty}</span>
-                  </span>
-                  {d.available && <ChevronRight className="size-5 text-muted-foreground" aria-hidden="true" />}
-                </button>
-              </li>
-            ))}
-          </ul>
-        </section>
+        <>
+          <DepartmentFacilities key={department} department={department} />
+          <details open={resumeDemo} className="mt-6 rounded-lg border bg-card">
+            <summary className="min-h-11 cursor-pointer rounded-lg px-4 py-3 text-sm font-semibold text-primary focus-visible:outline-2 focus-visible:outline-ring">
+              가상 예약 체험
+            </summary>
+            <section aria-labelledby="doctors-title" className="border-t px-3 pt-3 pb-3">
+              <h2 id="doctors-title" className="text-base font-semibold">가상 의료진 선택</h2>
+              <p className="mt-1 break-keep text-sm text-muted-foreground">
+                가상 한빛대학교병원의 예약 절차를 체험할 수 있어요.
+              </p>
+              <ul className="mt-3 flex flex-col gap-3">
+                {doctors.map((d) => (
+                  <li key={d.id}>
+                    <button
+                      type="button"
+                      disabled={!d.available}
+                      onClick={() => onSelect(d)}
+                      className="flex min-h-20 w-full items-center gap-3 rounded-lg border bg-card p-3 text-left transition-colors hover:bg-secondary focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-not-allowed disabled:bg-muted disabled:hover:bg-muted"
+                    >
+                      <img src={d.photo} alt="" className="size-12 shrink-0 rounded-full" />
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="text-base font-semibold">{d.name} 교수</span>
+                          <Badge variant={d.available ? 'secondary' : 'outline'}>
+                            {d.available ? '예약 가능' : '휴진'}
+                          </Badge>
+                        </span>
+                        <span className="mt-1 block text-sm text-muted-foreground">{d.specialty}</span>
+                      </span>
+                      {d.available && <ChevronRight className="size-5 shrink-0 text-muted-foreground" aria-hidden="true" />}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </details>
+        </>
       )}
     </div>
   )

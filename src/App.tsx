@@ -47,6 +47,7 @@ export default function App() {
 
   const urgentHelp = step === 'home' && homeUrgent
   const progress = urgentHelp ? undefined : PROGRESS[step]
+  const demoLabel = step === 'result' || step === 'emergency-resources' ? '워크숍 데모' : '워크숍 데모 · 가상 예약'
 
   return (
     <div className="min-h-dvh bg-background">
@@ -60,7 +61,7 @@ export default function App() {
           />
         )}
         <main className="flex-1 px-5 pt-6 pb-10">
-          {!urgentHelp && <p className="mb-2 text-sm text-muted-foreground">워크숍 데모 · 가상 예약</p>}
+          {!urgentHelp && <p className="mb-2 text-sm text-muted-foreground">{demoLabel}</p>}
           {progress && <p className="mb-2 text-sm text-muted-foreground">{progress} / 4 단계</p>}
 
           {step === 'home' && (
@@ -72,6 +73,8 @@ export default function App() {
               onResult={(result) => {
                 setTriage(result)
                 setDepartment(result.department)
+                setDoctor(null)
+                setSlot(null)
                 setStep('result')
               }}
             />
@@ -80,6 +83,7 @@ export default function App() {
             <Result
               triage={triage}
               department={department}
+              resumeDemo={doctor !== null && doctor.department === department}
               onDepartmentChange={setDepartment}
               onEdit={back}
               onSelect={(d) => {
